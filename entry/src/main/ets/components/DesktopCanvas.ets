@@ -205,37 +205,38 @@ export struct DesktopCanvas {
           Text('当前目录暂无可见文件。').fontSize(13).fontColor(MUTED).width('100%').padding({ top: 12 })
         } else {
           List({ space: 5 }) {
-            ForEach(this.entries, (entry: WorkspaceEntryItem) => {
+            Repeat<WorkspaceEntryItem>(this.entries).each((row: RepeatItem<WorkspaceEntryItem>) => {
               ListItem() {
                 Row({ space: 6 }) {
                   Button({ type: ButtonType.Normal }) {
                     Row({ space: 8 }) {
-                      Image(entry.isDirectory ? $r('app.media.ha_menu') : $r('app.media.ha_file'))
+                      Image(row.item.isDirectory ? $r('app.media.ha_menu') : $r('app.media.ha_file'))
                         .width(17).height(17).fillColor(ACCENT).accessibilityLevel('no')
                       Column({ space: 2 }) {
-                        Text(entry.name + (entry.isDirectory ? '/' : ''))
+                        Text(row.item.name + (row.item.isDirectory ? '/' : ''))
                           .fontSize(13).fontWeight(FontWeight.Medium).fontColor(INK)
                           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%')
-                        Text(entry.sizeLabel).fontSize(11).fontColor(MUTED).width('100%')
+                        Text(row.item.sizeLabel).fontSize(11).fontColor(MUTED).width('100%')
                       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
                     }.width('100%')
                   }.layoutWeight(1).constraintSize({ minHeight: 42 }).backgroundColor(Color.Transparent)
                     .padding({ left: 8, right: 6, top: 4, bottom: 4 })
                     .enabled(!this.busy)
                     .onClick(() => {
-                      if (entry.isDirectory) this.onRefreshDir(entry.relativePath)
-                      else this.onOpenFile(entry.relativePath)
+                      if (row.item.isDirectory) this.onRefreshDir(row.item.relativePath)
+                      else this.onOpenFile(row.item.relativePath)
                     })
 
-                  if (!entry.isDirectory && !this.running) {
+                  if (!row.item.isDirectory && !this.running) {
                     Button('引用', { type: ButtonType.Normal })
                       .height(30).fontSize(11).fontColor(ACCENT).backgroundColor(CANVAS).borderRadius(7)
                       .padding({ left: 8, right: 8 })
-                      .onClick(() => this.onInsertReference(entry.relativePath))
+                      .onClick(() => this.onInsertReference(row.item.relativePath))
                   }
                 }.width('100%').padding({ right: 6 }).backgroundColor(SURFACE).borderRadius(10)
               }
-            }, (entry: WorkspaceEntryItem) => entry.relativePath + ':' + entry.sizeLabel)
+            }).key((entry: WorkspaceEntryItem): string => entry.relativePath + ':' + entry.sizeLabel)
+              .virtualScroll()
           }.width('100%').layoutWeight(1)
         }
       }
